@@ -23,7 +23,7 @@ May 24 10:08:45 ubuntu-server sshd[20478]: Failed password for invalid user mysq
 May 24 10:09:12 ubuntu-server sshd[20480]: Failed password for invalid user postgres from 192.168.1.80 port 51258 ssh2
 May 24 10:09:30 ubuntu-server sshd[20482]: Failed password for invalid user git from 192.168.1.80 port 51260 ssh2
 May 24 10:10:00 ubuntu-server sshd[20484]: Accepted password for bob from 192.168.1.20 port 49200 ssh2
-May 24 10:10:00 ubuntu-server sshd[20484]: pam_unix(sshd:session): session opened for user bob(1002) by (uid=0)
+May 24 10:10:00 ubutu-server sshd[20484]: pam_unix(sshd:session): session opened for user bob(1002) by (uid=0)
 May 24 10:10:45 ubuntu-server sshd[20486]: Failed password for root from 192.168.1.200 port 51262 ssh2
 May 24 10:11:00 ubuntu-server sshd[20488]: Failed password for root from 192.168.1.200 port 51264 ssh2
 May 24 10:11:15 ubuntu-server sshd[20490]: Failed password for root from 192.168.1.200 port 51266 ssh2
