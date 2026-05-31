@@ -1,6 +1,8 @@
 import time
 import os
 import re #used for string comparision and regex
+from datetime import datetime, timedelta
+import requests
 
 def tail_log_file(file_path):
     try:
@@ -27,6 +29,22 @@ def extract_ip_address(line):
     if match:
         return match.group(1)
     return None
+
+def get_ip_location(ip):
+    if ip.startswith("192.168.") or ip.startswith("10.") or ip.startswith("172."):
+        return "Local Network"
+    else:
+        try:
+            response = requests.get(f"http://ip-api.com/json/{ip}", timeout=3)
+            data = response.json()
+
+            if data.get("status") == "success":
+                return f"{data['city']}, {data['country']}"
+            else:
+                return "Unknown"
+        except Exception as e:
+            print(f"[-] Error: {e}")
+            return "Unknown"
 
 if __name__ == "__main__":
     LOG_FILE = "mock_auth.log"
