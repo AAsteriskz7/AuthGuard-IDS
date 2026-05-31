@@ -3,11 +3,12 @@ import os
 import re #used for string comparision and regex
 import datetime
 import requests
+import subprocess
 
 def tail_log_file(file_path):
     try:
         with open(file_path, "r") as f:
-            f.seek(0, os.SEEK_SET)
+            f.seek(0, os.SEEK_END)
             print("[*] Started Monitoring auth.log")
 
             while True:
@@ -46,10 +47,23 @@ def get_ip_location(ip):
             print(f"[-] Error: {e}")
             return "Unknown"
 
+def ban_ip(ip, dry_run=True):
+    firewall_command = ["sudo", "iptables", "-A", "INPUT", "-s", ip, "-j", "DROP"]
+    
+    if dry_run:
+        print(F"Dry Run Enabled. Would execute: {' '.join(firewall_command)}")
+    else:
+        try:
+            subprocess.run(firewall_command, check=True, capture_output=True)
+            print(f"[+] IP {ip} has been successfully blocked.")
+        except subprocess.CalledProcessError as e:
+            print(f"[-] Failed to ban IP {ip}: {e.stderr.decode().strip()}")
+            
 if __name__ == "__main__":
     LOG_FILE = "mock_auth.log"
     THRESHOLD = 5
     TIME_WINDOW_MINUTES =  5
+    DRY_RUN = True
     failed_login_attempts = {} # key:value -> {'ip_address' : count}
 
     try:
@@ -83,6 +97,7 @@ if __name__ == "__main__":
                     print(f"[!] Location    : {location}")
                     print(f"[!] Time Window : {TIME_WINDOW_MINUTES} minutes")
 
+                    ban_ip(ip, dry_run=DRY_RUN)
                     failed_login_attempts[ip] = []
     
     
