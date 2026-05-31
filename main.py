@@ -1,7 +1,7 @@
 import time
 import os
 import re #used for string comparision and regex
-from datetime import datetime, timedelta
+import datetime
 import requests
 
 def tail_log_file(file_path):
@@ -49,6 +49,7 @@ def get_ip_location(ip):
 if __name__ == "__main__":
     LOG_FILE = "mock_auth.log"
     THRESHOLD = 5
+    TIME_WINDOW_MINUTES =  5
     failed_login_attempts = {} # key:value -> {'ip_address' : count}
 
     try:
@@ -56,15 +57,33 @@ if __name__ == "__main__":
             ip = extract_ip_address(line)
 
             if ip:
-                if ip in failed_login_attempts:
-                    failed_login_attempts[ip] += 1 #Increment the count of failed attempts
-                else:
-                    failed_login_attempts[ip] = 1 #first failed attempt
-                    
-                if failed_login_attempts[ip] >= THRESHOLD:
+                current_time = datetime.datetime.now()
+
+                if ip not in failed_login_attempts:
+                    failed_login_attempts[ip] = []
+
+                failed_login_attempts[ip].append(current_time)
+
+                limit = current_time - datetime.timedelta(minutes=TIME_WINDOW_MINUTES)
+
+                valid_attempts = []
+
+                for timestamp in failed_login_attempts[ip]:
+                    if timestamp > limit:
+                        valid_attempts.append(timestamp)
+                        
+                failed_login_attempts[ip] = valid_attempts
+
+                if len(failed_login_attempts[ip]) >= THRESHOLD:
+
+                    location = get_ip_location(ip)
                     print(f"[!] CRITICAL: BRUTE FORCE THRESHOLD EXCEEDED [!]")
                     print(f"[!] Offender IP : {ip}")
-                    print(f"[!] Count       : {failed_login_attempts[ip]} failures")
+                    print(f"[!] Count       : {len(failed_login_attempts[ip])} failures")
+                    print(f"[!] Location    : {location}")
+                    print(f"[!] Time Window : {TIME_WINDOW_MINUTES} minutes")
+
+                    failed_login_attempts[ip] = []
     
     
     except KeyboardInterrupt:
